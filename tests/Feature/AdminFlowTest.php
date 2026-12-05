@@ -384,13 +384,13 @@ final class AdminFlowTest extends TestCase
 
     // ---- admin-tenants（5 op；:id 是行 UUID，全部 5 op 逐条过 badUuidParam 前置甄别） ----
 
-    // rails list_tenants 镜像：分页信封 + tenant DTO 键集 + status 恒 'active' 字面
-    // （springboot toDto 忠实镜像 quirk——写侧 0 也读 'active'，勿修）
+    // rails list_tenants 镜像：分页信封 + tenant DTO 键集 + status 两态读侧
+    // （2026-12-05 人裁批：smallint 1=active / 0=suspended，恒 'active' quirk 退役）
     #[Test]
     public function admin_tenants_list_returns_envelope_with_active_literal(): void
     {
         $tenantId = $this->makeTenant('tf-at-list');
-        // quirk 钉子：DB status=0 的行响应仍 'active'
+        // 两态钉子：DB status=0 的行响应读 'suspended'
         Tenant::query()->where('id', $tenantId)->update(['status' => 0]);
 
         $response = $this->getJson('/api/v1/admin/tenants?page=0&pageSize=100', $this->authHeader($this->token));
@@ -411,7 +411,7 @@ final class AdminFlowTest extends TestCase
         $keys = array_keys($row);
         sort($keys);
         self::assertSame(['createdAt', 'id', 'name', 'status', 'tenantKey', 'updatedAt'], $keys);
-        self::assertSame('active', $row['status']);
+        self::assertSame('suspended', $row['status']);
     }
 
     // rails create_tenant 镜像：tenantKey/name required（blank → ArgumentError 400 带字段消息）；
@@ -467,7 +467,7 @@ final class AdminFlowTest extends TestCase
     }
 
     // rails update_tenant 镜像：name present 才改；status 'active'→1 其余→0（写侧），
-    // 读侧仍恒 'active'（quirk 勿修）；空 body no-op 200
+    // 读侧两态：0 读回 'suspended'（2026-12-05 人裁批）；空 body no-op 200
     #[Test]
     public function update_tenant_applies_name_and_status_write_side(): void
     {
@@ -492,8 +492,8 @@ final class AdminFlowTest extends TestCase
         self::assertSame(200, $suspended->status(), $suspended->getContent());
         $row = Tenant::query()->where('id', $tenantId)->firstOrFail();
         self::assertSame(0, (int) $row->status);
-        // 读侧 quirk：DB 0 仍渲染 'active'
-        self::assertSame('active', $suspended->json('status'));
+        // 两态正典：DB 0 渲染 'suspended'
+        self::assertSame('suspended', $suspended->json('status'));
 
         // 空白/缺省字段 no-op：name 不动
         $noop = $this->patchJson(

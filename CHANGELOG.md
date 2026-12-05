@@ -15,4 +15,12 @@
 
 ## [Unreleased]
 
+- fix(tenant): 读侧两态转正 1=active/0=suspended——恒 active quirk 退役（2026-12-05 人裁，
+  全家族 tenant status 两态收敛批；plan `2026-12-05-tenant-status-two-state.md` Task 7）。
+  `AdminTenantsController.php` tenantDto 改 `status == 1 ? 'active' : 'suspended'`，
+  「springboot toDto 忠实镜像（已知 quirk 勿修）」注记清除改注两态正典；写侧 active->1
+  其余->0 不动。测试面 AdminFlowTest 两处 quirk 钉子翻转（list DB 0 行读 suspended +
+  update PATCH suspended 读回 suspended），TDD 红先（157 测试 2 失败取证 19:54:49）。
+  兄弟仓同步清单：nextjs / aspnetcore / django / springboot / fastapi / shared（同批各自转正），
+  rails 同 commit 同形状（新增 admin_tenants_test.rb 两例）。
 - chore(rename): 系统显示名统一（suite 全家族批）——「实验室管理系统」→「建筑工程实验室管理系统」；「身份平台」名称位（标题/品牌/包描述/UI 标签）→「SaaS 多租户多应用身份平台」，行文短称保留。同批兄弟仓同节奏提交。
