@@ -15,6 +15,18 @@
 
 ## [Unreleased]
 
+- fix(oauth authorize scope 必填，2026-12-08 人裁③批)：shared `AuthorizeCodeRequest.scope`
+  optional→required（`@minLength(1)`，0aa9bf7）回放本仓——`App\Services\OAuth\AuthorizeService`
+  responseType 校验后补 `scope` 缺/空守卫（`INVALID_REQUEST: scope required` → 400），
+  授权码必须锚定 scope 落库供 token 交换校验，缺/空不再落 code 行（rails
+  authorize_service.rb 镜像）。本仓无 invitations 实现（探明零改动，人裁①不适用）。
+  TDD：`OauthFlowTest` 新增 `authorize_without_scope_is_400` /
+  `authorize_with_blank_scope_is_400` 2 例先红（200→期望 400，红证据 L4
+  2026-12-08 在案 .state/red.json），守卫后绿；合法流 authorizeParams 补
+  `scope => 'lab.read lab.write'`。兄弟仓同步清单（同批回放）：shared（主批）/
+  nextjs（零改动）/ aspnetcore / springboot / rails / fastapi / kotlin /
+  contract-test / flutter（codegen + 邀请 UI 移除）；go / django 探明零改动。
+
 - fix(tenant): 读侧两态转正 1=active/0=suspended——恒 active quirk 退役（2026-12-05 人裁，
   全家族 tenant status 两态收敛批；plan `2026-12-05-tenant-status-two-state.md` Task 7）。
   `AdminTenantsController.php` tenantDto 改 `status == 1 ? 'active' : 'suspended'`，

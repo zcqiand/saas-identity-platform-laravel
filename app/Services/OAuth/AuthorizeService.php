@@ -32,6 +32,12 @@ final class AuthorizeService
             throw new InvalidArgumentException('responseType: must be "code"');
         }
 
+        // scope 契约必填（2026-12-08 人裁③，AuthorizeCodeRequest.scope @minLength(1)）：
+        // 授权码必须锚定 scope 落库供 token 交换校验，缺/空 400 拒绝，不落行（rails 镜像）。
+        if ($this->param('scope') === null || $this->param('scope') === '') {
+            throw new InvalidArgumentException('INVALID_REQUEST: scope required');
+        }
+
         $clientId = $this->param('clientId');
         /** @var OauthClient|null $client */
         $client = OauthClient::query()->where('client_id', $clientId)->first();

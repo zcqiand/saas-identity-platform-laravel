@@ -212,8 +212,37 @@ final class OauthFlowTest extends TestCase
         self::assertSame('INVALID_CREDENTIALS', $response->json('code'));
     }
 
+    // 契约 scope 改必填（2026-12-08 人裁③，shared 0aa9bf7：AuthorizeCodeRequest.scope
+    // optional→@minLength(1)）。缺/空 scope 必须在授权码落库前 400 拒绝——此前 nil scope
+    // 直通 200 建 code 行（红测实证），token 交换侧拿到空 scope 授权码无锚可校验。
+    #[Test]
+    public function authorize_without_scope_is_400(): void
+    {
+        $token = $this->loginBody($this->login())['accessToken'];
+        $params = $this->authorizeParams($this->firstRedirect());
+        unset($params['scope']);
+        $response = $this->postJson('/api/v1/oauth/authorize', $params, $this->authHeader((string) $token));
+
+        self::assertSame(400, $response->status());
+        self::assertStringContainsString('scope', (string) $response->getContent());
+    }
+
+    #[Test]
+    public function authorize_with_blank_scope_is_400(): void
+    {
+        $token = $this->loginBody($this->login())['accessToken'];
+        $response = $this->postJson(
+            '/api/v1/oauth/authorize',
+            array_merge($this->authorizeParams($this->firstRedirect()), ['scope' => '']),
+            $this->authHeader((string) $token),
+        );
+
+        self::assertSame(400, $response->status());
+        self::assertStringContainsString('scope', (string) $response->getContent());
+    }
+
     /**
-     * rails #authorize_params 镜像（camelCase 键）。
+     * rails #authorize_params 镜像（camelCase 键）。scope 契约必填（2026-12-08 人裁③）。
      *
      * @return array<string, string>
      */
@@ -223,6 +252,7 @@ final class OauthFlowTest extends TestCase
             'clientId' => self::DEV_CLIENT,
             'redirectUri' => $redirectUri,
             'responseType' => 'code',
+            'scope' => 'lab.read lab.write',
             'state' => 'xyz',
         ];
     }
