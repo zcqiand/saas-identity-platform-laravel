@@ -1,44 +1,44 @@
-# SaaS 多租户多应用身份平台 Laravel 端
+# SaaS Multi-Tenant Multi-App Identity Platform — Laravel
 
-简体中文 | [繁體中文](README.zh-TW.md) | [English](README.en.md) | [日本語](README.ja.md)
+English | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md)
 
-SaaS 多租户多应用身份平台 Laravel 端（`saas-identity-platform-laravel`）——一句话系统定位（待补）。
+The Laravel component of the SaaS Multi-Tenant Multi-App Identity Platform (`saas-identity-platform-laravel`) — one-line system positioning (TBD).
 
-本仓为《（书稿信息待补）》案例（待补）的可运行配套工程，是书稿代码块的 **source of truth**。
+This repository is the runnable companion project for the case study (TBD) of "(book info TBD)" and serves as the **source of truth** for the book's code blocks.
 
-## 快速开始
+## Quick Start
 
 ```bash
-# 前置：php 8.3+ 与 composer
-composer install                                     # 安装依赖（composer.lock 钉版）
-php vendor/laravel/pint/builds/pint --test           # L1 格式
-php vendor/phpstan/phpstan/phpstan analyse --memory-limit=1G   # L2 静态（larastan）
-php vendor/phpunit/phpunit/phpunit                   # L4 测试
-php artisan octane:start --host=127.0.0.1 --port=5110   # 本地起服务（octane，.env SERVER_PORT=5110）
+# Prerequisites: php 8.3+ and composer
+composer install                                     # Install dependencies (pinned by composer.lock)
+php vendor/laravel/pint/builds/pint --test           # L1 formatting
+php vendor/phpstan/phpstan/phpstan analyse --memory-limit=1G   # L2 static analysis (larastan)
+php vendor/phpunit/phpunit/phpunit                   # L4 tests
+php artisan octane:start --host=127.0.0.1 --port=5110   # Start local server (octane, .env SERVER_PORT=5110)
 ```
 
-## 功能特性
+## Features
 
-按特性分点描述核心功能（见 `docs/functions/function-tree.md`）。
+Core features are described point by point by feature (see `docs/functions/function-tree.md`).
 
-## 技术栈
+## Tech Stack
 
-| 技术 | 版本 |
+| Technology | Version |
 | :--- | :--- |
-| PHP / Laravel | ^8.3 / ^12.0（composer.lock 钉版，octane 承载） |
+| PHP / Laravel | ^8.3 / ^12.0 (pinned by composer.lock, served by octane) |
 
-> 依赖版本与 `version-lock.json` 的 `version_lock` 一致，不引入 lock 外的库。
+> Dependency versions match the `version_lock` in `version-lock.json`; no libraries outside the lock are introduced.
 
-## 配套书籍及章节映射
+## Companion Books and Chapter Mapping
 
-| 章 | 主题 | 对应源文件 |
+| Chapter | Topic | Source Files |
 | :--- | :--- | :--- |
-| （待补） | | |
+| (TBD) | | |
 
-## 快速链接
+## Quick Links
 
-- [CLAUDE.md](CLAUDE.md) — 开发约定与编码规范
-- [系统架构.md](docs/ARCHITECTURE.md) — 结构 / 边界 / 数据流 / 决策
-- [功能规格.md](docs/functions/function-tree.md) — 功能名称、描述与验收标准
-- [未来开发计划](PLAN.md) — 待办与迭代方向
-- [更新日志](CHANGELOG.md) — 版本变更记录
+- [CLAUDE.md](CLAUDE.md) — Development conventions and coding standards
+- [Architecture](docs/ARCHITECTURE.md) — Structure / Boundaries / Data Flow / Decisions
+- [Function Spec](docs/functions/function-tree.md) — Feature names, descriptions, and acceptance criteria
+- [Future Development Plan](PLAN.md) — TODOs and iteration roadmap
+- [Changelog](CHANGELOG.md) — Version change history
